@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scrapy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --bg-raised: #0f0f0f;
+    --border: #333333;
+    --text: #ffffff;
+    --text-dim: #999999;
+    --accent: #ffffff;
+    --accent-dim: #444444;
+    --error: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 64px 24px;
+  }
+
+  main {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .eyebrow {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin: 0 0 32px 0;
+    line-height: 1.5;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    padding: 14px 16px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--text-dim);
+  }
+
+  button {
+    background: var(--accent);
+    color: #000000;
+    border: none;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 14px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  button:hover { opacity: 0.88; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { opacity: 1; border-color: var(--text); }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .action-row.hidden { display: none; }
+
+  .celebration-banner {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    animation: popIn 0.35s ease;
+  }
+  .celebration-banner.open { display: flex; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .confetti-piece {
+    position: fixed;
+    top: -12px;
+    width: 8px;
+    height: 8px;
+    background: #ffffff;
+    opacity: 0.9;
+    pointer-events: none;
+    z-index: 9999;
+    animation-name: confetti-fall;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes confetti-fall {
+    to {
+      transform: translateY(100vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .confetti-piece { display: none; }
+    .celebration-banner { animation: none; }
+  }
+
+  .options-toggle {
+    background: none;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 0;
+    margin-top: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .options-toggle:hover { color: var(--text); opacity: 1; }
+
+  .options {
+    display: none;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .options.open { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+
+  .option-field label {
+    display: block;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .option-field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 4px;
+  }
+
+  .log {
+    margin-top: 32px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    display: none;
+  }
+  .log.open { display: block; }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .log-title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .log-count {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .log-list {
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .log-item {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    color: var(--text-dim);
+    padding: 6px 0;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #17171a;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .log-item .mark { color: var(--accent); flex-shrink: 0; }
+  .log-item .err { color: var(--error); flex-shrink: 0; text-decoration: underline; }
+  .log-item .title {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .status-line {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 16px;
+  }
+
+  .download-bar {
+    display: none;
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--bg-raised);
+    border: 1px solid var(--accent-dim);
+    border-radius: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .download-bar.open { display: flex; }
+
+  .download-bar span {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .download-bar a {
+    background: var(--accent);
+    color: #000000;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .log-item { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Scrapy</div>
+  <h1>Turn a site into one Markdown file</h1>
+  <p class="sub">Paste a link. It crawls every page on that domain, pulls the real content, and hands you back a single .md file — ready to drop into any LLM.</p>
+
+  <div class="input-row">
+    <input type="text" id="urlInput" placeholder="example.com" autocomplete="off" />
+    <button id="startBtn">Scrape</button>
+    <button id="stopBtn" class="btn-outline" style="display:none;">Stop</button>
+  </div>
+
+  <button class="options-toggle" id="optionsToggle">options</button>
+  <div class="options" id="options">
+    <div class="option-field">
+      <label>Max pages</label>
+      <input type="text" id="maxPages" value="100" />
+    </div>
+    <div class="option-field">
+      <label>Max depth</label>
+      <input type="text" id="maxDepth" value="6" />
+    </div>
+    <div class="option-field">
+      <label>Requests/sec</label>
+      <input type="text" id="rps" value="2" />
+    </div>
+  </div>
+
+  <div class="status-line" id="statusLine"></div>
+
+  <div class="log" id="log">
+    <div class="log-header">
+      <span class="log-title">Crawling</span>
+      <span class="log-count" id="logCount">0 pages</span>
+    </div>
+    <div class="log-list" id="logList"></div>
+  </div>
+
+  <div class="celebration-banner" id="celebrationBanner">
+    <span>🎉</span>
+    <span id="celebrationText">All done!</span>
+  </div>
+
+  <div class="download-bar" id="downloadBar">
+    <span id="downloadSummary"></span>
+    <div style="display:flex; gap:8px;">
+      <a id="viewLink" href="#" target="_blank" class="btn-outline" style="text-decoration:none; padding:8px 16px; border-radius:4px; font-size:13px; font-weight:600;">View</a>
+      <a id="downloadLink" href="#">Download .md</a>
+    </div>
+  </div>
+
+  <div class="action-row hidden" id="newScrapeRow">
+    <button class="btn-outline" id="newScrapeBtn">Scrape another site</button>
+  </div>
+</main>
+
+<script>
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const urlInput = document.getElementById('urlInput');
+const optionsToggle = document.getElementById('optionsToggle');
+const options = document.getElementById('options');
+const statusLine = document.getElementById('statusLine');
+const log = document.getElementById('log');
+const logList = document.getElementById('logList');
+const logCount = document.getElementById('logCount');
+const downloadBar = document.getElementById('downloadBar');
+const downloadSummary = document.getElementById('downloadSummary');
+const downloadLink = document.getElementById('downloadLink');
+const viewLink = document.getElementById('viewLink');
+const celebrationBanner = document.getElementById('celebrationBanner');
+const celebrationText = document.getElementById('celebrationText');
+const newScrapeRow = document.getElementById('newScrapeRow');
+const newScrapeBtn = document.getElementById('newScrapeBtn');
+
+let currentWs = null;
+
+optionsToggle.addEventListener('click', () => {
+  options.classList.toggle('open');
+});
+
+function addLogItem(mark, title, isError) {
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.innerHTML = `<span class="${isError ? 'err' : 'mark'}">${mark}</span><span class="title">${title}</span>`;
+  logList.appendChild(item);
+  logList.scrollTop = logList.scrollHeight;
+}
+
+function launchConfetti() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
+
+  const count = 28;
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const left = Math.random() * 100;
+    const duration = 1.2 + Math.random() * 1.0;
+    const delay = Math.random() * 0.3;
+    const size = 6 + Math.random() * 6;
+    const shade = Math.random() > 0.5 ? '#ffffff' : '#999999';
+    piece.style.left = `${left}vw`;
+    piece.style.width = `${size}px`;
+    piece.style.height = `${size}px`;
+    piece.style.background = shade;
+    piece.style.animationDuration = `${duration}s`;
+    piece.style.animationDelay = `${delay}s`;
+    if (Math.random() > 0.5) piece.style.borderRadius = '50%';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), (duration + delay) * 1000 + 200);
+  }
+}
+
+function setScrapingState(isScraping) {
+  startBtn.disabled = isScraping;
+  startBtn.textContent = isScraping ? 'Scraping…' : 'Scrape';
+  stopBtn.style.display = isScraping ? 'inline-block' : 'none';
+}
+
+function resetForm() {
+  urlInput.value = '';
+  logList.innerHTML = '';
+  logCount.textContent = '0 pages';
+  log.classList.remove('open');
+  downloadBar.classList.remove('open');
+  celebrationBanner.classList.remove('open');
+  newScrapeRow.classList.add('hidden');
+  statusLine.textContent = '';
+  setScrapingState(false);
+  urlInput.focus();
+}
+
+function startScrape() {
+  const url = urlInput.value.trim();
+  if (!url) return;
+
+  setScrapingState(true);
+  logList.innerHTML = '';
+  logCount.textContent = '0 pages';
+  log.classList.add('open');
+  downloadBar.classList.remove('open');
+  celebrationBanner.classList.remove('open');
+  newScrapeRow.classList.add('hidden');
+  statusLine.textContent = '';
+
+  const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${window.location.host}/ws/crawl`);
+  currentWs = ws;
+
+  ws.onopen = () => {
+    ws.send(JSON.stringify({
+      url: url,
+      max_pages: document.getElementById('maxPages').value,
+      max_depth: document.getElementById('maxDepth').value,
+      requests_per_second: document.getElementById('rps').value,
+    }));
+  };
+
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.type === 'status') {
+      statusLine.textContent = msg.message;
+    } else if (msg.type === 'page_done') {
+      if (msg.duplicate) {
+        addLogItem('⊙', `${msg.title || msg.url} (duplicate, skipped)`, false);
+      } else {
+        addLogItem('✓', msg.title || msg.url, false);
+      }
+      logCount.textContent = `${msg.count} unique`;
+    } else if (msg.type === 'page_error') {
+      addLogItem('✗', `${msg.url} — ${msg.error}`, true);
+    } else if (msg.type === 'complete') {
+      const stoppedEarly = !!msg.stopped_early;
+      const visited = msg.pages_visited || msg.page_count;
+      const dedupNote = visited !== msg.page_count ? ` (${visited} pages visited, duplicates skipped)` : '';
+      statusLine.textContent = stoppedEarly
+        ? `Stopped — ${msg.page_count} unique pages exported before you called it.`
+        : `Done — ${msg.page_count} unique pages exported${dedupNote}.`;
+      downloadSummary.textContent = `${msg.page_count} unique pages, one file`;
+      downloadLink.href = msg.download_url;
+      viewLink.href = msg.view_url;
+      downloadBar.classList.add('open');
+      newScrapeRow.classList.remove('hidden');
+      setScrapingState(false);
+
+      if (!stoppedEarly) {
+        celebrationText.textContent = `All done — ${msg.page_count} pages scraped!`;
+        celebrationBanner.classList.add('open');
+        launchConfetti();
+      }
+    } else if (msg.type === 'error') {
+      statusLine.textContent = `Error: ${msg.message}`;
+      setScrapingState(false);
+    }
+  };
+
+  ws.onerror = () => {
+    statusLine.textContent = 'Connection error.';
+    setScrapingState(false);
+  };
+
+  ws.onclose = () => {
+    if (startBtn.disabled) {
+      setScrapingState(false);
+    }
+  };
+}
+
+startBtn.addEventListener('click', startScrape);
+
+stopBtn.addEventListener('click', () => {
+  if (currentWs && currentWs.readyState === WebSocket.OPEN) {
+    currentWs.send(JSON.stringify({ type: 'stop' }));
+    statusLine.textContent = 'Stopping…';
+    stopBtn.disabled = true;
+    setTimeout(() => { stopBtn.disabled = false; }, 2000);
+  }
+});
+
+newScrapeBtn.addEventListener('click', resetForm);
+
+urlInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') startBtn.click();
+});
+</script>
+</body>
+</html>
